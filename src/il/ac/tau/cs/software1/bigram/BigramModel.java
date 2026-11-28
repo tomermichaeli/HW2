@@ -1,6 +1,9 @@
 package il.ac.tau.cs.software1.bigram;
 
 import java.io.IOException;
+import java.io.File;
+import java.io.FileReader;
+import java.io.BufferedReader;
 import java.util.Locale;
 
 public class BigramModel {
@@ -79,8 +82,42 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        //initialize vocabulary and index
+        String [] vocabulary = new String[MAX_VOCABULARY_SIZE];
+        int vocabularyIndex = 0;
+        
+        //open file for reading
+        File srcFile = new File(fileName);
+        FileReader fReader = new FileReader(srcFile);
+        BufferedReader bReader = new BufferedReader(fReader);
+
+        String line;
+        while ((line = bReader.readLine()) != null && vocabularyIndex < MAX_VOCABULARY_SIZE) {
+            line = line.trim(); //remove leading and trailing whitespace
+            if (line.isEmpty()) { //ignore empty lines
+                continue;
+            }
+
+            String[] tokens = line.split("\\s+");
+            for (String token : tokens) { //for each word in the current line
+                String normalizedWord = normalizeWord(token);
+                if (normalizedWord != null && findIndex(vocabulary, normalizedWord) == ELEMENT_NOT_FOUND) {
+                    vocabulary[vocabularyIndex++] = normalizedWord; //add to vocabulary array and update index
+                    if (vocabularyIndex >= MAX_VOCABULARY_SIZE) { //check if we reached max size
+                        bReader.close();
+                        return vocabulary; //return the original vocabulary array if max size reached
+                    }
+                }
+            }
+        }
+        bReader.close(); //close the buffered reader
+
+        String[] trimmedVocabulary = new String[vocabularyIndex];
+        for (int i = 0; i < vocabularyIndex; i++) {
+            trimmedVocabulary[i] = vocabulary[i];
+        }
+        return trimmedVocabulary;
+               
     }
 
     /*
