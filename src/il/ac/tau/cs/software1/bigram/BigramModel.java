@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.File;
 import java.io.FileReader;
 import java.io.BufferedReader;
+import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.util.Locale;
 
 public class BigramModel {
@@ -158,7 +160,35 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        //we have:
+        // String[] mVocabulary;
+        // int[][] mBigramCounts;
+        int wordCount = mVocabulary.length;
+        File vocFile = new File(fileName + VOC_FILE_SUFFIX);
+        File countsFile = new File(fileName + COUNTS_FILE_SUFFIX);
+        FileWriter vocWriter = new FileWriter(vocFile);
+        FileWriter countsWriter = new FileWriter(countsFile);
+        BufferedWriter vocBuffWriter = new BufferedWriter(vocWriter);
+        BufferedWriter countsBuffWriter = new BufferedWriter(countsWriter);
+        vocBuffWriter.write(wordCount + " words");
+        for (int i = 0; i < wordCount; i++) {
+            vocBuffWriter.newLine();
+            vocBuffWriter.write(i + "," + mVocabulary[i]);
+        }
+        vocBuffWriter.newLine();
+        vocBuffWriter.close();
+
+        for (int i = 0; i < wordCount; i++) {
+            for (int j = 0; j < wordCount; j++) {
+                int count = mBigramCounts[i][j];
+                if (count > 0) {
+                    countsBuffWriter.write(i + "," + j + ":" + count);
+                    countsBuffWriter.newLine();
+                }
+            }
+        }
+        countsBuffWriter.close();
+
     }
 
     /*
